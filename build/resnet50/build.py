@@ -43,7 +43,7 @@ from custom_steps import (
 
 model_name = "resnet50_w1a2"
 board = "U250"
-vitis_platform = alveo_default_platform[board]
+vitis_platform = vitis_default_platform[board]
 synth_clk_period_ns = 4.0
 target_fps = 300
 

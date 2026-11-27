@@ -75,7 +75,6 @@ from qonnx.transformation.batchnorm_to_affine import BatchNormToAffine
 
 # just for not linear
 from finn.transformation.streamline.reorder import (
-    MoveLinearPastEltwiseAdd,
     MoveLinearPastFork,
 )
 
@@ -107,7 +106,6 @@ from qonnx.util.config import extract_model_config_to_json
 from finn.transformation.fpgadataflow.set_fifo_depths import (
     InsertAndSetFIFODepths,
     RemoveShallowFIFOs,
-    SplitLargeFIFOs,
 )
 from finn.transformation.fpgadataflow.insert_dwc import InsertDWC
 from finn.transformation.fpgadataflow.insert_fifo import InsertFIFO
@@ -161,7 +159,6 @@ def step_r2p1d_streamline_linear(model: ModelWrapper, cfg: DataflowBuildConfig):
 
 def step_r2p1d_streamline_nonlinear(model: ModelWrapper, cfg: DataflowBuildConfig):
     streamline_transformations = [
-        MoveLinearPastEltwiseAdd(),
         MoveLinearPastFork(),
     ]
     for trn in streamline_transformations:
@@ -265,8 +262,6 @@ def step_r2p1d_set_fifo_depths(model: ModelWrapper, cfg: DataflowBuildConfig):
         model = model.transform(GiveReadableTensorNames())
         if cfg.folding_config_file is not None:
             model = model.transform(ApplyConfig(cfg.folding_config_file))
-    # split large FIFOs into multiple FIFOs
-    model = model.transform(SplitLargeFIFOs())
     # remove any shallow FIFOs
     model = model.transform(RemoveShallowFIFOs())
 

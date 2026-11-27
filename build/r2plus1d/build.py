@@ -28,7 +28,7 @@
 
 import finn.builder.build_dataflow as build
 import finn.builder.build_dataflow_config as build_cfg
-from finn.util.basic import alveo_default_platform
+from finn.util.basic import vitis_default_platform
 from warnings import warn
 import os
 # custom steps for r2plus1d
@@ -43,7 +43,7 @@ from custom_steps import (
 model_name = "r2p1d18_quant_w4a4_71626_debug2_10226"
 #model_name = "r2p1d34_quant_fp"
 board = "U280"
-vitis_platform = alveo_default_platform[board]
+vitis_platform = vitis_default_platform[board]
 synth_clk_period_ns = 4.0
 target_fps = 300
 
@@ -59,7 +59,7 @@ r2p1d_build_steps = [
     step_r2p1d_set_fifo_depths,
     step_r2p1d_slr_floorplan,
     "step_synthesize_bitfile",
-    "step_make_pynq_driver",
+    "step_make_driver",
     "step_deployment_package",
 ]
 
@@ -84,7 +84,7 @@ def platform_to_shell(platform):
 for platform_name in platforms_to_build:
     shell_flow_type = platform_to_shell(platform_name)
     if shell_flow_type == build_cfg.ShellFlowType.VITIS_ALVEO:
-        vitis_platform = alveo_default_platform[platform_name]
+        vitis_platform = vitis_default_platform[platform_name]
         # for Alveo, use the Vitis platform name as the release name
         # e.g. xilinx_u250_xdma_201830_2
         release_platform_name = vitis_platform
