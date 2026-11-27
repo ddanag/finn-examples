@@ -40,7 +40,6 @@ from qonnx.transformation.general import (
     RemoveUnusedTensors,
     GiveUniqueParameterTensors,
     RemoveStaticGraphInputs,
-    ApplyConfig,
 )
 
 from finn.transformation.streamline.absorb import (
@@ -96,7 +95,7 @@ from finn.builder.build_dataflow_config import (
 )
 
 from finn.transformation.move_reshape import RemoveCNVtoFCFlatten
-
+from finn.transformation.general import ApplyConfig
 
 def step_resnet50_tidy(model: ModelWrapper, cfg: DataflowBuildConfig):
     model = model.transform(GiveUniqueParameterTensors())

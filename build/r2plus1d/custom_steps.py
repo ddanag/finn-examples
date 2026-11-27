@@ -51,6 +51,7 @@ from finn.transformation.streamline.absorb import (
     Absorb1BitMulIntoConv,
     AbsorbConsecutiveTransposes,
     AbsorbTransposeIntoMultiThreshold,
+    AbsorbSignBiasIntoMultiThreshold,
 )
 
 from finn.transformation.streamline.collapse_repeated import (
@@ -87,7 +88,7 @@ from qonnx.transformation.infer_datatypes import InferDataTypes
 from qonnx.transformation.infer_data_layouts import InferDataLayouts
 from qonnx.transformation.insert_topk import InsertTopK
 import finn.transformation.fpgadataflow.convert_to_hw_layers as to_hw
-from qonnx.transformation.lower_convs_to_matmul import LowerConvsToMatMul
+from qonnx.transformation.lower_convs_to_matmul import LowerConvsToMatMul, Lower3DConvsToMatMul
 
 from finn.builder.build_dataflow_config import (
     DataflowBuildConfig,
@@ -118,17 +119,10 @@ def step_r2p1d_tidy(model: ModelWrapper, cfg: DataflowBuildConfig):
     model = model.transform(GiveUniqueNodeNames())
     model = model.transform(GiveReadableTensorNames())
     model = model.transform(InferShapes())
-    #model = model.transform(FoldConstants())
-    #model = model.transform(RemoveStaticGraphInputs())
-    #model = model.transform(GiveUniqueNodeNames())
-    #model = model.transform(GiveReadableTensorNames())
-    #model = model.transform(InferDataTypes())
-    #model = model.transform(InsertTopK())
-    #model = model.transform(InferShapes())
-    #model = model.transform(GiveUniqueNodeNames())
-    #model = model.transform(GiveReadableTensorNames())
-    #model = model.transform(InferDataTypes())
-    #model = model.transform(InferShapes())
+    model = model.transform(FoldConstants()) #DD
+    model = model.transform(RemoveStaticGraphInputs())
+    model = model.transform(InferDataTypes())
+    model = model.transform(InsertTopK())
     return model
 
 
@@ -156,6 +150,7 @@ def step_r2p1d_streamline_linear(model: ModelWrapper, cfg: DataflowBuildConfig):
         AbsorbMulIntoMultiThreshold(),
         Absorb1BitMulIntoMatMul(),
         Absorb1BitMulIntoConv(),
+        AbsorbSignBiasIntoMultiThreshold(),
         RoundAndClipThresholds(),
     ]
     for trn in streamline_transformations:
@@ -211,7 +206,7 @@ def step_r2p1d_convert_to_hw(model: ModelWrapper, cfg: DataflowBuildConfig):
 
     to_hw_transformations = [
         to_hw.InferAddStreamsLayer,
-        LowerConvsToMatMul,
+        Lower3DConvsToMatMul,
         to_hw.InferChannelwiseLinearLayer,
         to_hw.InferPool, 
         AbsorbTransposeIntoMultiThreshold,
@@ -219,9 +214,10 @@ def step_r2p1d_convert_to_hw(model: ModelWrapper, cfg: DataflowBuildConfig):
         to_hw.InferQuantizedMatrixVectorActivation,
         to_hw.InferThresholdingLayer,
         AbsorbConsecutiveTransposes,
-        to_hw.InferConvInpGen,
+        to_hw.Infer3DConvInpGen,
         to_hw.InferDuplicateStreamsLayer,
         to_hw.InferLabelSelectLayer,
+        to_hw.InferQuantizedMatrixVectorActivation,
     ]
     for trn in to_hw_transformations:
         model = model.transform(trn())

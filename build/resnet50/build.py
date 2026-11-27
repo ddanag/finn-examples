@@ -38,12 +38,7 @@ from custom_steps import (
     step_resnet50_tidy,
     step_resnet50_streamline,
     step_resnet50_convert_to_hw,
-<<<<<<< HEAD
-    step_resnet50_set_fifo_depths,
     step_resnet50_slr_floorplan
-=======
-    step_resnet50_slr_floorplan,
->>>>>>> upstream/main
 )
 
 model_name = "resnet50_w1a2"
@@ -63,11 +58,7 @@ resnet50_build_steps = [
     "step_generate_estimate_reports",
     "step_hw_codegen",
     "step_hw_ipgen",
-<<<<<<< HEAD
-    step_resnet50_set_fifo_depths,
-=======
     "step_set_fifo_depths",
->>>>>>> upstream/main
     step_resnet50_slr_floorplan,
     "step_synthesize_bitfile",
     "step_make_pynq_driver",
@@ -120,6 +111,7 @@ for platform_name in platforms_to_build:
         shell_flow_type=build_cfg.ShellFlowType.VITIS_ALVEO,
         auto_fifo_depths=False,
         split_large_fifos=True,
+        enable_build_pdb_debug=True,
         vitis_platform=vitis_platform,
         folding_config_file=folding_config_file,
         specialize_layers_config_file=specialize_layers_config_file,

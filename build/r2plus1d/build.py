@@ -40,8 +40,8 @@ from custom_steps import (
     step_r2p1d_slr_floorplan
 )
 
-#model_name = "r2p1d18_quant_w4a4_last_100ep"
-model_name = "r2p1d34_quant_fp"
+model_name = "r2p1d18_quant_w4a4_71626_debug2_10226"
+#model_name = "r2p1d34_quant_fp"
 board = "U280"
 vitis_platform = alveo_default_platform[board]
 synth_clk_period_ns = 4.0
@@ -53,7 +53,7 @@ r2p1d_build_steps = [
     step_r2p1d_convert_to_hw,
     "step_create_dataflow_partition",
     "step_apply_folding_config",
-    "step_generate_estimate_reports",
+    #"step_generate_estimate_reports",
     "step_hw_codegen",
     "step_hw_ipgen",
     step_r2p1d_set_fifo_depths,
@@ -102,7 +102,7 @@ for platform_name in platforms_to_build:
         print("DoublePackedConv detected")
     except:
         warn(" FINN Experimental not available. Using non-packed folded down convolution. This is 16 times slower per MHz ")
-        folding_config_file="folding_config/U250_folding_config_no_doublepack_pe_folded_16.json"
+        folding_config_file="folding_config/U280_folding_config_no_doublepack_pe_folded_16.json"
 
     cfg = build_cfg.DataflowBuildConfig(
         steps=r2p1d_build_steps,
